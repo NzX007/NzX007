@@ -29,35 +29,78 @@
   - `testing_agent_v3` executado e **100% dos fluxos críticos aprovados**.
   - Relatórios: `/app/test_reports/iteration_1.json` e regressão `/app/test_reports/iteration_2.json`.
 
+### Phase 3 — Sprint “NFS-e multiemissor pronto para uso real”
+- **CONCLUÍDA**: módulo multiemissor completo implementado no ambiente FARM, preparado para migração 1:1 para Next.js 15 + Supabase.
+
+**Entregas principais (Phase 3):**
+- **Camada fiscal multiemissor no backend**:
+  - Providers: `NFSE_NACIONAL`, `PETROLINA_EL`, `JUAZEIRO_WEBISS`
+  - Registry automático por `modo_emissao` (NACIONAL/MUNICIPAL) + `codigoMunicipio`
+  - Serviço de domínio NFS-e: `/app/backend/fiscal/nfse/*`
+- **Rotas internas do sistema (backend)**:
+  - `POST /api/fiscal/nfse/emitir`
+  - `GET  /api/fiscal/nfse/{id}/consultar`
+  - `POST /api/fiscal/nfse/{id}/cancelar`
+  - `POST /api/fiscal/nfse/{id}/substituir`
+  - `GET  /api/fiscal/nfse/parametros-municipais`
+  - `POST /api/fiscal/nfse/testar-conexao`
+  - `POST /api/fiscal/nfse/testar-certificado`
+  - `POST /api/fiscal/nfse/testar-login`
+  - Downloads:
+    - `GET /api/fiscal/nfse/{id}/xml-envio`
+    - `GET /api/fiscal/nfse/{id}/xml-retorno`
+- **Telas (frontend React)**:
+  - `/configuracoes/nfse` (3 cards/tabs: Nacional, Petrolina, Juazeiro)
+  - `/emissao/nfse/nova` com **revisão pré-emissão**
+  - `/emissao/nfse/historico` com ações: consultar, cancelar, baixar XMLs e copiar erro técnico
+  - `/auditoria` (logs fiscais colapsáveis)
+- **Segurança (Phase 3):**
+  - Criptografia **AES-256-GCM** com prefixo `v2:` para credenciais e certificados (backend)
+  - Redaction de logs (sem vazamento de senha/certificado)
+  - Rate limit simples em rotas fiscais
+  - Guardrails de produção:
+    - produção bloqueada por padrão
+    - exige `homologacao_validada` + `producao_ativada`
+    - ativação de produção exige ADMIN + confirmação textual: `CONFIRMO EMISSÃO EM PRODUÇÃO`
+- **Seed + env**:
+  - `.env.example` completo em `/app/.env.example`
+  - Seed de configurações municipais em `/app/backend/seed_nfse_configs.py` (Petrolina 2611101, Juazeiro 2918407)
+
+**Testes (Phase 3):**
+- E2E completo: `/app/test_reports/iteration_3.json` (100% crítico OK)
+- Regressão de segurança/criptografia: `/app/test_reports/iteration_4.json` (100% OK)
+
 ### Pendências / Dependências externas para avançar
-- A **emissão real** (homologação/produção) depende de:
-  - Credenciais municipais reais (login/senha) e permissões/inscrições
+- **Emissão real (homologação/produção) depende de fatores externos**:
+  - Credenciais municipais reais (login/senha) e permissões/inscrições ativas
   - Certificado A1 válido (arquivo .pfx + senha) por empresa
-  - Endpoints oficiais atualizados (prefeitura / Emissor Nacional) e variáveis de ambiente configuradas
-  - **Validação fiscal** (município/serviço/regime) com contador/responsável fiscal.
+  - Endpoints oficiais e parâmetros municipais do Emissor Nacional devidamente configurados (ex.: `NACIONAL_MUNICIPAL_PARAMS_ENDPOINT_*`)
+  - Ajustes do layout XML (DPS/RPS/ABRASF) conforme manual oficial e variações municipais — **validar com contador/responsável fiscal**
+  - Emissão em produção exige governança (responsável fiscal + procedimentos internos)
 
 ---
 
 ## 1) Objectives
 
-1) **Manter a entrega no ambiente atual (FARM)** e evoluir para um **módulo NFS-e multiemissor “pronto para uso real”**, preparando migração 1:1 para **Next.js 15 + Supabase** posteriormente.
+1) **Manter a entrega no ambiente atual (FARM)** e evoluir para um módulo de NFS-e **multiemissor** pronto para operação real, mantendo a arquitetura preparada para migração 1:1 para **Next.js 15 + Supabase**.
 
-2) Implementar **sistema único de NFS-e** onde o usuário escolhe **município/emissor** e o sistema:
+2) Consolidar o conceito de **tela única** onde o usuário escolhe **modo (NACIONAL/MUNICIPAL)** e **município**, e o sistema:
 - seleciona automaticamente o **provider** correto
-- aplica o **auth mode** correto (LOGIN/SENHA, CERTIFICADO, CERT+LOGIN)
-- usa o **endpoint/WSDL** correto por ambiente
-- aplica o **fluxo fiscal** correto.
+- aplica o **auth mode** correto (`LOGIN_SENHA`, `CERTIFICADO_DIGITAL`, `CERTIFICADO_E_LOGIN_SENHA`, `GOVBR_MANUAL`)
+- usa **endpoints/WSDL** corretos por ambiente
+- aplica o fluxo fiscal correto.
 
-3) Implementar **configuração segura** de emissores e credenciais, com:
-- criptografia de credenciais e certificado A1
-- upload/validação de A1
-- logs fiscais detalhados sem vazar segredos
-- armazenamento de XML envio/retorno
+3) Garantir **segurança fiscal** e rastreabilidade:
+- criptografia forte para credenciais e certificados
+- upload/validação de A1 no backend
+- logs fiscais detalhados sem vazar dados sensíveis
+- armazenamento de XML de envio e retorno
 - trilha de auditoria.
 
-4) Implementar **emissão em homologação antes de produção**, com trava:
-- produção **bloqueada** até homologação validada (decisão do usuário)
-- liberar produção apenas com perfil/fluxo administrativo (fase seguinte)
+4) Operação segura por ambiente:
+- homologação primeiro
+- **produção bloqueada por padrão**
+- liberar produção apenas após **homologação validada** + ativação manual ADMIN com confirmação textual.
 
 ---
 
@@ -68,7 +111,6 @@
 
 ✅ Concluído:
 1) Web research + playbook de integração (por município)
-- Petrolina/PE (portal municipal)
 - Juazeiro/BA (WebISS) — WSDL homologação alcançável
 - Emissor Nacional — doc base e necessidade de endpoint real de parâmetros
 
@@ -127,176 +169,131 @@
 
 ---
 
-### Phase 3 — Sprint “NFS-e multiemissor pronto para uso real” (NOVA, prioritária)
-**Goal:** elevar V1 para um módulo fiscal multiemissor completo (configuração segura → registry/providers → emissão homologação → histórico/XML/logs), mantendo FARM e preparando migração 1:1 para Next.js+Supabase.
+### Phase 3 — Sprint “NFS-e multiemissor pronto para uso real”
+**Goal:** elevar V1 para um módulo multiemissor completo (configuração segura → registry/providers → emissão homologação → histórico/XML/logs), mantendo FARM e preparando migração 1:1 para Next.js+Supabase.
 
 > Observação crítica: **NUNCA chamar provedor fiscal do frontend**. Toda integração fiscal deve ocorrer no backend.
 
-#### 3.1) UI e fluxo de configuração (primeiro)
-1) Criar a página **/configuracoes/nfse** (UI “cards por provedor”)
-- Card Emissor Nacional
-  - Ambiente: Produção Restrita/Produção
+✅ Concluído (com evidências em testes):
+
+#### 3.1) UI e fluxo de configuração
+1) Página **/configuracoes/nfse** (UI “cards por provedor”)
+- Emissor Nacional:
+  - Ambiente (Produção Restrita/Produção)
   - Upload A1 + senha
-  - Botões: **Testar certificado**, **Consultar parâmetros municipais**
-  - Status + último teste
-- Card Petrolina/PE
+  - **Testar certificado**
+  - **Consultar parâmetros municipais**
+- Petrolina/PE:
   - Login municipal + senha municipal
-  - Endpoint/WSDL produção (conforme env)
-  - Botão: **Testar conexão Petrolina**
-  - Status + último teste
-  - Certificado A1 **opcional**
-- Card Juazeiro/BA
+  - Endpoint/WSDL
+  - **Testar conexão Petrolina / Testar login**
+  - Certificado A1 opcional
+- Juazeiro/BA:
   - Upload A1 + senha
-  - Login WebISS + senha
+  - Login/senha WebISS
   - Endpoint/WSDL homolog e produção
-  - Botões: **Testar certificado**, **Testar login WebISS**, **Testar emissão em homologação**
-  - Status + último teste
+  - **Testar certificado**, **Testar login WebISS**, **Testar emissão em homologação**
 
 2) Cadastro de credenciais reais (sem expor segredos)
-- Regras:
-  - nunca persistir senha em texto puro
-  - nunca reexibir senha após salvar (somente “atualizar/remover”)
-  - logar **mudança de credencial** sem armazenar valor
-  - criptografar tudo com chave de ambiente (AES-256 “like”: envelope/fernet/KMS; dependendo do runtime)
+- Senhas/certificados são criptografados no backend
+- Interface não reexibe senha após salvar
+- Logs de alteração sem vazar valores
 
 3) Estado operacional sem credenciais
-- Para qualquer ação fiscal sem credencial necessária: retornar **BLOCKED** com `nextSteps`.
+- Retorno de `BLOCKED` com `nextSteps` quando faltar credencial/endpoint
 
 #### 3.2) Camada fiscal (providers + registry + rotas internas)
-1) Implementar estrutura-alvo (em TypeScript na futura migração) e equivalência 1:1 em FARM
-- Estrutura conceitual:
-  - `NfseProvider` interface comum
-  - `NfseAuthMode` enum: `LOGIN_SENHA | CERTIFICADO_DIGITAL | CERTIFICADO_E_LOGIN_SENHA | GOVBR_MANUAL`
-  - Providers:
-    - `NFSE_NACIONAL`
-    - `PETROLINA_EL`
-    - `JUAZEIRO_WEBISS`
-  - Registry:
-    - Seleção por `modo` (NACIONAL/MUNICIPAL) + `codigoMunicipio`
+1) Implementação de providers + registry
+- `NFSE_NACIONAL`, `PETROLINA_EL`, `JUAZEIRO_WEBISS`
+- `NfseAuthMode` e seleção automática por município/modo
 
-2) Criar rotas internas do sistema (backend)
-- `POST /api/fiscal/nfse/emitir`
-- `GET  /api/fiscal/nfse/[id]/consultar`
-- `POST /api/fiscal/nfse/[id]/cancelar`
-- `POST /api/fiscal/nfse/[id]/substituir` (quando aplicável)
-- `GET  /api/fiscal/nfse/parametros-municipais`
-- `POST /api/fiscal/nfse/testar-conexao`
-- `POST /api/fiscal/nfse/testar-certificado`
-- `POST /api/fiscal/nfse/testar-login`
+2) Rotas internas do sistema (backend)
+- Emitir/consultar/cancelar/substituir + testes + parâmetros
 
-3) Comportamento obrigatório das rotas
-- Validar sessão do usuário (hoje sem auth; preparar RBAC)
-- Validar perfil ADMIN/OPERADOR (planejar para quando Auth entrar)
-- Validar payload com Zod-equivalente (no backend atual: Pydantic; mapear 1:1)
-- Buscar empresa emitente
-- Buscar configuração municipal
-- Buscar certificado A1 quando necessário
-- Descriptografar segredos somente no backend
-- Selecionar provider correto
-- Gerar XML fiscal
-- Assinar XML quando necessário
-- Transmitir para provedor correto
-- Salvar XML envio + XML retorno
-- Salvar endpoint/soapAction/provider
-- Atualizar status interno
-- Retornar erro fiscal amigável + correlationId.
+3) Persistência e rastreabilidade
+- Notas em `nfse_notes`
+- Logs fiscais em `fiscal_logs`
+- XMLs armazenados e disponíveis para download
 
 #### 3.3) Emissão (homologação → depois produção)
-1) Criar página **/emissao/nfse/nova** (tela única)
-- Campos exigidos (tomador, serviço, valores, ISS, retenções, RPS, etc.)
-- Seleção:
-  - Modo emissão: NACIONAL ou MUNICIPAL
-  - Município (Petrolina/PE, Juazeiro/BA)
-  - Provider exibido automaticamente
-- Tela de **revisão pré-emissão** com:
-  - prestador/tomador
-  - município/provider
-  - ambiente
-  - endpoint previsto
-  - aviso fiscal obrigatório.
+1) Página **/emissao/nfse/nova**
+- Formulário completo
+- **Revisão pré-emissão** com provider/ambiente/valores
 
-2) Trava de produção (regra do usuário)
-- Produção **não será liberada** nesta sprint.
-- Implementar “guardrails”:
-  - se ambiente=produção e não homologação validada: bloquear e retornar mensagem.
+2) Trava de produção
+- Produção bloqueada por padrão
+- Só libera via:
+  - `/api/fiscal/nfse/homologacao/validar` (ADMIN)
+  - `/api/fiscal/nfse/ativar-producao` com confirmação textual (ADMIN)
 
-3) Implementar emissão homologação (primeiro)
-- Juazeiro/WebISS homologação: `GerarNfse` e/ou `RecepcionarLoteRpsSincrono`
-- Emissor Nacional: DPS XML + assinatura + submissão (conforme endpoints)
-- Petrolina: emissão real somente quando documentação/fluxo do WSDL + auth estiverem confirmados
+3) Emissão homologação
+- Fluxo operacional implementado (sem mocks)
+- Resultados reais dependem de credenciais oficiais e regras municipais
 
 #### 3.4) Persistência: notas, XMLs, logs e histórico
-1) Criar/ajustar modelo de dados (no ambiente atual Mongo) e manter blueprint 1:1 para Supabase/Postgres
-- Status comuns:
+- Status internos normalizados:
   - `RASCUNHO | VALIDANDO | PENDENTE_ENVIO | ENVIADA | AUTORIZADA | REJEITADA | CANCELADA | ERRO | PROCESSANDO`
-
-2) Implementar armazenamento
-- XML envio/retorno:
-  - No FARM: armazenamento seguro (Mongo ou storage) com redaction em logs
-  - Preparar migração:
-    - Supabase Storage privado para XML/PDF
-    - Postgres para metadados
-
-3) Logs fiscais detalhados
-- Persistir:
-  - endpoint, soapAction, requestXml/responseXml (com controle de acesso)
-  - requestJson/responseJson (nacional)
-  - statusHttp, codigoRetorno, mensagemRetorno
-  - sucesso/erroTecnico
+- Tela de histórico com ações e downloads
 
 #### 3.5) Seed, .env.example e documentação
-1) Seed de configurações municipais (Petrolina 2611101, Juazeiro 2918407)
-2) `.env.example` completo com URLs/WSDLs e chaves
-3) Aviso fiscal fixo na UI:
-- “Esta emissão depende da configuração fiscal correta… valide com contador…”
+- Seed municipal: Petrolina (2611101), Juazeiro (2918407)
+- `.env.example` entregue
+- Aviso fiscal fixo na UI
 
 **User stories (Phase 3)**
-1) Como admin, quero cadastrar credenciais por provedor sem expor senhas/certificados.
-2) Como operador, quero testar certificado/login/conexão e receber status + correlationId.
-3) Como operador, quero emitir NFS-e em homologação via tela única com revisão.
-4) Como gestor, quero histórico de notas e baixar XML de envio/retorno.
-5) Como auditor, quero logs fiscais detalhados sem vazamento de segredos.
+✅ 1) Credenciais seguras por provedor
+✅ 2) Testar certificado/login/conexão com status + correlationId
+✅ 3) Emissão em homologação via tela única com revisão
+✅ 4) Histórico + download XML envio/retorno
+✅ 5) Logs fiscais detalhados sem vazamento
 
 ---
 
 ### Phase 4 — Migração para Next.js 15 + Supabase (planejada)
 **Goal:** migração 1:1 (sem retrabalho funcional), quando projeto Supabase estiver disponível.
 
-1) Portar camada fiscal para `src/lib/fiscal/nfse/` em TypeScript
-2) Implementar RLS + Auth (ADMIN/OPERADOR)
-3) Persistência em Postgres + Storage privado
+1) Portar camada fiscal para `src/lib/fiscal/nfse/` em TypeScript (já existe blueprint inicial no frontend)
+2) Implementar Auth real (ADMIN/OPERADOR) + RLS
+3) Persistência em Postgres + Storage privado (XML/PDF)
 4) Rotas internas via Route Handlers/Server Actions
+5) Rate limit robusto + auditoria de alterações (credenciais e produção)
 
 ---
 
 ## 3) Next Actions
 
-1) Implementar Phase 3 na ordem solicitada:
-- (1) `/configuracoes/nfse` + credenciais seguras + testes
-- (2) providers + registry + rotas internas
-- (3) `/emissao/nfse/nova` + revisão + logs + XMLs + histórico
+1) **Ativação real em homologação** (operacional)
+- Cadastrar credenciais reais via UI:
+  - Petrolina: login/senha municipal (+ endpoint de login, se existir)
+  - Juazeiro: A1 + senha + login/senha WebISS
+  - Emissor Nacional: A1 + senha (+ endpoints oficiais de parâmetros)
+- Rodar sequência recomendada:
+  - Testar certificado → Testar login → Testar emissão homologação → Validar XML com contador
 
-2) Receber credenciais reais via UI (homologação primeiro):
-- Petrolina: login/senha municipal
-- Juazeiro: login/senha WebISS + A1 (.pfx) + senha
-- Emissor Nacional: A1 (.pfx) + senha (ou modo manual com login/senha apenas para portal)
+2) **Completar parâmetros municipais Emissor Nacional**
+- Configurar `NACIONAL_MUNICIPAL_PARAMS_ENDPOINT_RESTRITA/PRODUCAO` com URLs oficiais
+- Implementar cache (quando integrarmos endpoint oficial com autenticação real)
 
-3) Confirmar com contador:
-- parâmetros ISS/serviço/LC116/códigos municipais
-- regras de cancelamento/substituição por município
+3) **Ajustar assinatura XML e leiautes oficiais** (dependente de documentação/município)
+- Juazeiro/Petrolina: assinatura XMLDSig ABRASF conforme exigência do provedor
+- Emissor Nacional: geração/assinatura de DPS conforme manual oficial
 
-4) Após homologação validada, criar fase específica para **liberação de produção** (ADMIN + confirmação textual + auditoria de ativação).
+4) **Liberação de produção (fase controlada)**
+- Somente após homologação validada pelo responsável fiscal
+- Checklist operacional e auditoria
 
 ---
 
 ## 4) Success Criteria
 
 - Phase 1: POC sem mocks comprova conectividade e readiness técnica.
-- Phase 2: UI/Backend para configuração e testes com auditoria e correlationId (feito).
+- Phase 2: UI/Backend para configuração e testes com auditoria e correlationId.
 - Phase 3: módulo multiemissor pronto para uso real:
-  - credenciais seguras por provedor
+  - credenciais seguras por provedor (AES-256-GCM)
   - registry automático e rotas internas
-  - emissão em homologação (com XMLs/logs/histórico)
-  - produção bloqueada até homologação validada
-  - erros fiscais amigáveis.
+  - emissão homologação com revisão
+  - histórico + downloads de XML
+  - logs fiscais detalhados
+  - produção bloqueada por padrão e governança de ativação
+  - testes E2E e regressão aprovados (`iteration_3.json` e `iteration_4.json`).
 - Phase 4: migração 1:1 para Next.js+Supabase com RLS/Auth/Storage privado sem retrabalho funcional.
