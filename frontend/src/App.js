@@ -3,7 +3,6 @@ import { BrowserRouter, NavLink, Route, Routes } from "react-router-dom";
 import { z } from "zod";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { motion } from "framer-motion";
 import {
   AlertTriangle,
   Building2,
@@ -69,12 +68,6 @@ const ROUTES = [
   { path: "/emissao/nfse/historico", label: "Histórico NFS-e", icon: ClipboardList },
   { path: "/auditoria", label: "Auditoria", icon: ClipboardList },
 ];
-
-const motionCard = {
-  initial: { opacity: 0, y: 10 },
-  animate: { opacity: 1, y: 0 },
-  transition: { duration: 0.18, ease: [0.2, 0.8, 0.2, 1] },
-};
 
 const companySchema = z.object({
   razao_social: z.string().min(2),
@@ -301,7 +294,7 @@ const DashboardPage = ({ activeCompanyId }) => {
 
   return (
     <div className="space-y-4">
-      <motion.div {...motionCard} className="grid grid-cols-1 gap-4 md:grid-cols-4">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-4">
         <Card className="bg-slate-900 border-slate-800">
           <CardHeader className="pb-2">
             <CardDescription>Total de notas</CardDescription>
@@ -326,9 +319,9 @@ const DashboardPage = ({ activeCompanyId }) => {
             <CardTitle className="text-2xl tabular-nums text-amber-200">{kpis.erros}</CardTitle>
           </CardHeader>
         </Card>
-      </motion.div>
+      </div>
 
-      <motion.div {...motionCard}>
+      <div>
         <Card className="bg-slate-900 border-slate-800">
           <CardHeader>
             <CardTitle>Últimos logs fiscais</CardTitle>
@@ -365,7 +358,7 @@ const DashboardPage = ({ activeCompanyId }) => {
             </ScrollArea>
           </CardContent>
         </Card>
-      </motion.div>
+      </div>
     </div>
   );
 };
@@ -411,7 +404,7 @@ const CompaniesPage = ({ onCompanyCreated }) => {
 
   return (
     <div className="grid grid-cols-1 gap-4 xl:grid-cols-[440px_1fr]">
-      <motion.div {...motionCard}>
+      <div>
         <Card className="bg-slate-900 border-slate-800">
           <CardHeader>
             <CardTitle>Nova empresa</CardTitle>
@@ -459,9 +452,9 @@ const CompaniesPage = ({ onCompanyCreated }) => {
             </form>
           </CardContent>
         </Card>
-      </motion.div>
+      </div>
 
-      <motion.div {...motionCard}>
+      <div>
         <Card className="bg-slate-900 border-slate-800">
           <CardHeader>
             <CardTitle>Empresas cadastradas</CardTitle>
@@ -493,7 +486,7 @@ const CompaniesPage = ({ onCompanyCreated }) => {
             </Table>
           </CardContent>
         </Card>
-      </motion.div>
+      </div>
     </div>
   );
 };
@@ -551,7 +544,7 @@ const GenericEntityPage = ({
 
   return (
     <div className="grid grid-cols-1 gap-4 xl:grid-cols-[440px_1fr]">
-      <motion.div {...motionCard}>
+      <div>
         <Card className="bg-slate-900 border-slate-800">
           <CardHeader>
             <CardTitle>Novo {title.toLowerCase()}</CardTitle>
@@ -575,9 +568,9 @@ const GenericEntityPage = ({
             </form>
           </CardContent>
         </Card>
-      </motion.div>
+      </div>
 
-      <motion.div {...motionCard}>
+      <div>
         <Card className="bg-slate-900 border-slate-800">
           <CardHeader>
             <CardTitle>Registros</CardTitle>
@@ -595,7 +588,7 @@ const GenericEntityPage = ({
             </Table>
           </CardContent>
         </Card>
-      </motion.div>
+      </div>
     </div>
   );
 };
@@ -812,7 +805,7 @@ const NfseConfigPage = ({ activeCompanyId, refreshCompanies }) => {
         <AlertDescription>{fiscalNotice}</AlertDescription>
       </Alert>
 
-      <motion.div {...motionCard}>
+      <div>
         <Card className="bg-slate-900 border-slate-800">
           <CardHeader>
             <CardTitle>Configuração de emissores NFS-e</CardTitle>
@@ -1109,9 +1102,9 @@ const NfseConfigPage = ({ activeCompanyId, refreshCompanies }) => {
             </Tabs>
           </CardContent>
         </Card>
-      </motion.div>
+      </div>
 
-      <motion.div {...motionCard}>
+      <div>
         <Card className="bg-slate-900 border-slate-800">
           <CardHeader>
             <CardTitle>Trava de produção</CardTitle>
@@ -1156,7 +1149,7 @@ const NfseConfigPage = ({ activeCompanyId, refreshCompanies }) => {
             </div>
           </CardContent>
         </Card>
-      </motion.div>
+      </div>
 
       <TestResultPanel result={lastResult} />
     </div>
@@ -1243,7 +1236,7 @@ const EmissaoNfseNovaPage = ({ activeCompanyId }) => {
         <AlertDescription>{fiscalNotice}</AlertDescription>
       </Alert>
 
-      <motion.div {...motionCard}>
+      <div>
         <Card className="bg-slate-900 border-slate-800">
           <CardHeader>
             <CardTitle>Tela única de emissão NFS-e</CardTitle>
@@ -1321,10 +1314,10 @@ const EmissaoNfseNovaPage = ({ activeCompanyId }) => {
             </form>
           </CardContent>
         </Card>
-      </motion.div>
+      </div>
 
       {reviewPayload && (
-        <motion.div {...motionCard}>
+        <div>
           <Card className="bg-slate-900 border-slate-800">
             <CardHeader>
               <CardTitle>Revisão pré-emissão</CardTitle>
@@ -1357,11 +1350,11 @@ const EmissaoNfseNovaPage = ({ activeCompanyId }) => {
               </div>
             </CardContent>
           </Card>
-        </motion.div>
+        </div>
       )}
 
       {result && (
-        <motion.div {...motionCard}>
+        <div>
           <Card className="bg-slate-900 border-slate-800">
             <CardHeader>
               <CardTitle>Retorno da emissão</CardTitle>
@@ -1372,7 +1365,7 @@ const EmissaoNfseNovaPage = ({ activeCompanyId }) => {
               </pre>
             </CardContent>
           </Card>
-        </motion.div>
+        </div>
       )}
     </div>
   );
