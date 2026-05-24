@@ -1,38 +1,10 @@
 [
   {
-    "content": "Phase 3: Obter playbook técnico atualizado para Emissor Nacional, Petrolina E&L e Juazeiro WebISS (emissão/consulta/cancelamento/parametros)",
+    "content": "Bugfix: Resolver erro runtime removeChild NotFoundError ao abrir em nova aba",
     "status": "completed"
   },
   {
-    "content": "Phase 3: Implementar camada fiscal com providers + registry + interface comum e auth modes",
-    "status": "completed"
-  },
-  {
-    "content": "Phase 3: Implementar rotas internas /api/fiscal/nfse/* com validação, logs e armazenamento XML",
-    "status": "completed"
-  },
-  {
-    "content": "Phase 3: Evoluir tela de configuração NFS-e para credenciais reais seguras por provedor",
-    "status": "completed"
-  },
-  {
-    "content": "Phase 3: Criar tela /emissao/nfse/nova com revisão pré-emissão e bloqueio de produção",
-    "status": "completed"
-  },
-  {
-    "content": "Phase 3: Implementar histórico de notas e ações consultar/cancelar",
-    "status": "completed"
-  },
-  {
-    "content": "Phase 3: Criar .env.example e seed de configuração municipal (Petrolina/Juazeiro)",
-    "status": "completed"
-  },
-  {
-    "content": "Phase 3: Teste end-to-end com testing_agent_v3 e correção de bugs",
-    "status": "completed"
-  },
-  {
-    "content": "Phase 3: Atualizar plan.md com status e evidências da fase",
+    "content": "Bugfix: Re-test frontend em nova aba com testing_agent_v3",
     "status": "completed"
   }
 ]
