@@ -1,0 +1,107 @@
+{
+  "executed_at": "2026-05-24T21:33:10.462095+00:00",
+  "totals": {
+    "PASS": 0,
+    "FAIL": 2,
+    "BLOCKED": 6
+  },
+  "results": [
+    {
+      "provider": "infra",
+      "action": "resolver_dns_endpoints",
+      "ok": false,
+      "status": "FAIL",
+      "correlation_id": "273a1519-d179-4ba4-992c-fa1c4b6db741",
+      "details": "Falha em uma ou mais resoluções DNS.",
+      "meta": {
+        "resolved": {},
+        "failures": {
+          "petrolina.pe.gov.br": "[Errno -3] Temporary failure in name resolution",
+          "homologacao.webiss.com.br": "[Errno -3] Temporary failure in name resolution",
+          "sefin.producaorestrita.nfse.gov.br": "[Errno -3] Temporary failure in name resolution"
+        }
+      }
+    },
+    {
+      "provider": "infra",
+      "action": "tls_handshake_basico",
+      "ok": false,
+      "status": "FAIL",
+      "correlation_id": "01b3f775-9770-4f6d-b677-c7bf5a0dd25c",
+      "details": "Falha no handshake TLS: [Errno -3] Temporary failure in name resolution",
+      "meta": {
+        "host": "homologacao.webiss.com.br",
+        "port": 443
+      }
+    },
+    {
+      "provider": "petrolina_pe",
+      "action": "testar_conexao",
+      "ok": true,
+      "status": "BLOCKED",
+      "correlation_id": "07d8b967-6c04-4759-b70b-fd8cd824138a",
+      "details": "Portal acessível, mas credenciais municipais ausentes para validar login real. Informe PETROLINA_LOGIN e PETROLINA_PASSWORD.",
+      "meta": {
+        "http_status": 404,
+        "base_url": "https://petrolina.pe.gov.br/nfs/"
+      }
+    },
+    {
+      "provider": "shared",
+      "action": "testar_certificado_a1",
+      "ok": false,
+      "status": "BLOCKED",
+      "correlation_id": "716c6e95-7ffa-4597-84ba-4b0ae030b13a",
+      "details": "Certificado A1 não informado. Defina A1_CERT_PATH e A1_CERT_PASSWORD.",
+      "meta": {}
+    },
+    {
+      "provider": "juazeiro_ba_webiss",
+      "action": "testar_login_webiss",
+      "ok": true,
+      "status": "BLOCKED",
+      "correlation_id": "18df5a77-70b0-4042-9363-cff2763b9ce9",
+      "details": "WSDL acessível, mas sem credenciais para validar login WebISS real. Informe JUAZEIRO_LOGIN e JUAZEIRO_PASSWORD.",
+      "meta": {
+        "wsdl_url": "https://homologacao.webiss.com.br/ws/nfse.asmx?WSDL",
+        "http_status": 200,
+        "has_gerarnfse": true
+      }
+    },
+    {
+      "provider": "juazeiro_ba_webiss",
+      "action": "testar_emissao_homologacao",
+      "ok": false,
+      "status": "BLOCKED",
+      "correlation_id": "51512113-3d93-4d3b-b0b4-64f9e3885169",
+      "details": "Faltam credenciais para emissão em homologação: A1_CERT_PATH, A1_CERT_PASSWORD, JUAZEIRO_LOGIN, JUAZEIRO_PASSWORD",
+      "meta": {
+        "wsdl_url": "https://homologacao.webiss.com.br/ws/nfse.asmx?WSDL",
+        "has_gerarnfse": true
+      }
+    },
+    {
+      "provider": "emissor_nacional",
+      "action": "testar_certificado",
+      "ok": false,
+      "status": "BLOCKED",
+      "correlation_id": "341a21e9-30c4-4fc0-b279-1e80cd18f579",
+      "details": "HTTP 404 ao acessar docs Credenciais de certificado ausentes para autenticação mTLS real.",
+      "meta": {
+        "docs_url": "https://sefin.producaorestrita.nfse.gov.br/API/SefinNacional/docs/index.html",
+        "http_status": 404
+      }
+    },
+    {
+      "provider": "emissor_nacional",
+      "action": "consultar_parametros_municipais",
+      "ok": false,
+      "status": "BLOCKED",
+      "correlation_id": "21d4d691-ab77-4bc4-ba73-0239cfdec40f",
+      "details": "Endpoint de parâmetros municipais não configurado. Defina NACIONAL_MUNICIPAL_PARAMS_ENDPOINT conforme swagger oficial.",
+      "meta": {
+        "municipal_code": "2611101"
+      }
+    }
+  ]
+}

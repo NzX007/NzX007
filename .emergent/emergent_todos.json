@@ -1,0 +1,42 @@
+[
+  {
+    "content": "Phase 1: Obter playbook de integração NFS-e para Petrolina/PE, Juazeiro/BA (WebISS) e Emissor Nacional",
+    "status": "completed"
+  },
+  {
+    "content": "Phase 1: Definir contrato unificado de provedores NFS-e e segurança de credenciais/certificados",
+    "status": "completed"
+  },
+  {
+    "content": "Phase 1: Implementar script único de POC do core NFS-e com testes exigidos por provedor",
+    "status": "completed"
+  },
+  {
+    "content": "Phase 1: Executar POC, corrigir falhas até passar e registrar evidências",
+    "status": "completed"
+  },
+  {
+    "content": "Phase 1: Atualizar plan.md com status da fase e próximos passos",
+    "status": "completed"
+  },
+  {
+    "content": "Phase 2: Gerar diretrizes de design com design_agent",
+    "status": "in_progress"
+  },
+  {
+    "content": "Phase 2: Implementar backend completo (cadastros, provedores NFS-e, testes e auditoria)",
+    "status": "pending"
+  },
+  {
+    "content": "Phase 2: Implementar frontend completo alinhado ao backend (configurações e botões de teste)",
+    "status": "pending"
+  },
+  {
+    "content": "Phase 2: Teste end-to-end com testing_agent_v3 e correção de bugs",
+    "status": "pending"
+  },
+  {
+    "content": "Phase 2: Atualizar plan.md com status da fase e user stories cobertas",
+    "status": "pending"
+  }
+]
