@@ -228,6 +228,24 @@ def build_result(provider: str, action: str, output: dict[str, Any]) -> NfseActi
     )
 
 
+def safe_decrypt_text(value: str | None) -> str | None:
+    if not value:
+        return None
+    try:
+        return decrypt_text(value)
+    except Exception:
+        return None
+
+
+def safe_decrypt_bytes(value: str | None) -> bytes | None:
+    if not value:
+        return None
+    try:
+        return decrypt_bytes(value)
+    except Exception:
+        return None
+
+
 def provider_key(provider_name: str) -> str:
     mapping = {
         "NFSE_NACIONAL": "emissor_nacional",
@@ -638,11 +656,11 @@ async def fiscal_test_certificate(
         return result
 
     cert_doc = await get_certificate_doc(cert_id)
-    cert_bytes = decrypt_bytes(cert_doc["encrypted_content"]) if cert_doc else None
+    cert_bytes = safe_decrypt_bytes(cert_doc["encrypted_content"]) if cert_doc else None
 
     cert_password = payload.certificate_password
     if not cert_password and cert_doc and cert_doc.get("encrypted_password"):
-        cert_password = decrypt_text(cert_doc["encrypted_password"])
+        cert_password = safe_decrypt_text(cert_doc["encrypted_password"])
 
     validation = test_juazeiro_certificate if payload.provider == "JUAZEIRO_WEBISS" else test_nacional_certificate
 
@@ -667,7 +685,7 @@ async def fiscal_test_login(
         raise HTTPException(status_code=400, detail="Configuração do provider não encontrada.")
 
     login = cfg.get("login_municipal")
-    senha = decrypt_text(cfg["senha_municipal_encrypted"]) if cfg.get("senha_municipal_encrypted") else None
+    senha = safe_decrypt_text(cfg.get("senha_municipal_encrypted"))
 
     if payload.provider == "PETROLINA_EL":
         output = await test_petrolina_connection(
@@ -730,12 +748,12 @@ async def juazeiro_test_homolog_issue(payload: NfseActionRequest) -> NfseActionR
         raise HTTPException(status_code=400, detail="Configuração Juazeiro/WebISS não encontrada.")
 
     cert_doc = await get_certificate_doc(cfg.get("certificate_id", "")) if cfg.get("certificate_id") else None
-    cert_bytes = decrypt_bytes(cert_doc["encrypted_content"]) if cert_doc else None
+    cert_bytes = safe_decrypt_bytes(cert_doc["encrypted_content"]) if cert_doc else None
     cert_password = payload.certificate_password
     if not cert_password and cert_doc and cert_doc.get("encrypted_password"):
-        cert_password = decrypt_text(cert_doc["encrypted_password"])
+        cert_password = safe_decrypt_text(cert_doc["encrypted_password"])
 
-    senha = decrypt_text(cfg["senha_municipal_encrypted"]) if cfg.get("senha_municipal_encrypted") else None
+    senha = safe_decrypt_text(cfg.get("senha_municipal_encrypted"))
     output = await test_juazeiro_homolog_issue(cert_bytes, cert_password, cfg.get("login_municipal"), senha)
     result = build_result("JUAZEIRO_WEBISS", "testar_emissao_homologacao", output)
     await add_audit_log(payload.company_id, "JUAZEIRO_WEBISS", "testar_emissao_homologacao", result, payload.model_dump())

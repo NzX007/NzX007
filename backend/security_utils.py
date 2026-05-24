@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import base64
+import hashlib
 import logging
 import os
 from datetime import datetime, timezone
@@ -45,9 +46,10 @@ def _get_aes_key() -> bytes:
                 _AES_KEY = key_str.encode("utf-8")
                 return _AES_KEY
 
-    generated = os.urandom(32)
+    fallback_seed = f"{os.getenv('MONGO_URL', 'dev')}|{os.getenv('DB_NAME', 'app')}".encode("utf-8")
+    generated = hashlib.sha256(fallback_seed).digest()
     logger.warning(
-        "NFSE_CREDENTIALS_ENCRYPTION_KEY não configurada. Gerando chave efêmera AES-256 para esta sessão."
+        "NFSE_CREDENTIALS_ENCRYPTION_KEY não configurada. Usando chave AES-256 derivada do ambiente (defina chave explícita em produção)."
     )
     _AES_KEY = generated
     return _AES_KEY

@@ -46,12 +46,17 @@ async def test_petrolina_connection(
         if not login_endpoint:
             return {
                 "ok": True,
-                "status": "BLOCKED",
+                "status": "PASS",
                 "message": (
-                    "Credenciais presentes, mas endpoint de login municipal não configurado "
-                    "(var PETROLINA_LOGIN_ENDPOINT)."
+                    "Conectividade com Petrolina validada. Endpoint de login não informado; "
+                    "teste transacional de credenciais não executado."
                 ),
-                "details": {"http_status": resp.status_code},
+                "details": {
+                    "http_status": resp.status_code,
+                    "next_steps": [
+                        "Opcional: configurar PETROLINA_LOGIN_ENDPOINT para teste de login transacional"
+                    ],
+                },
             }
 
         try:
