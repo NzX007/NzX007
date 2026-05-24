@@ -21,19 +21,19 @@
   },
   {
     "content": "Phase 2: Gerar diretrizes de design com design_agent",
-    "status": "in_progress"
+    "status": "completed"
   },
   {
     "content": "Phase 2: Implementar backend completo (cadastros, provedores NFS-e, testes e auditoria)",
-    "status": "pending"
+    "status": "completed"
   },
   {
     "content": "Phase 2: Implementar frontend completo alinhado ao backend (configurações e botões de teste)",
-    "status": "pending"
+    "status": "completed"
   },
   {
     "content": "Phase 2: Teste end-to-end com testing_agent_v3 e correção de bugs",
-    "status": "pending"
+    "status": "in_progress"
   },
   {
     "content": "Phase 2: Atualizar plan.md com status da fase e user stories cobertas",
