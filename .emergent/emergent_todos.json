@@ -33,10 +33,10 @@
   },
   {
     "content": "Phase 2: Teste end-to-end com testing_agent_v3 e correção de bugs",
-    "status": "in_progress"
+    "status": "completed"
   },
   {
     "content": "Phase 2: Atualizar plan.md com status da fase e user stories cobertas",
-    "status": "pending"
+    "status": "completed"
   }
 ]

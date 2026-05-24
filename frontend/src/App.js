@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { BrowserRouter, NavLink, Route, Routes } from "react-router-dom";
 import { z } from "zod";
 import { useForm } from "react-hook-form";
@@ -9,7 +9,6 @@ import {
   Cable,
   ClipboardList,
   FileCheck2,
-  Files,
   LayoutDashboard,
   Menu,
   ShieldCheck,
@@ -523,15 +522,15 @@ const GenericEntityPage = ({
     defaultValues: fields.reduce((acc, field) => ({ ...acc, [field.name]: "" }), {}),
   });
 
-  const loadRows = async () => {
+  const loadRows = useCallback(async () => {
     if (!activeCompanyId) return;
     const { data } = await api.get(`/${endpoint}?company_id=${activeCompanyId}`);
     setRows(data);
-  };
+  }, [activeCompanyId, endpoint]);
 
   useEffect(() => {
     loadRows();
-  }, [activeCompanyId]);
+  }, [loadRows]);
 
   const submit = form.handleSubmit(async (values) => {
     if (!activeCompanyId) return;
@@ -695,7 +694,7 @@ const NfseConfigPage = ({ activeCompanyId }) => {
     defaultValues: { environment: "producao_restrita", certificate_id: "" },
   });
 
-  const loadConfig = async () => {
+  const loadConfig = useCallback(async () => {
     if (!activeCompanyId) return;
     try {
       setLoadingConfig(true);
@@ -721,11 +720,11 @@ const NfseConfigPage = ({ activeCompanyId }) => {
     } finally {
       setLoadingConfig(false);
     }
-  };
+  }, [activeCompanyId, nacionalForm, petrolinaForm, juazeiroForm]);
 
   useEffect(() => {
     loadConfig();
-  }, [activeCompanyId]);
+  }, [loadConfig]);
 
   const executeAction = async (actionId, actionFn) => {
     try {
@@ -1143,7 +1142,7 @@ const AuditPage = ({ activeCompanyId }) => {
   const [rows, setRows] = useState([]);
   const [loading, setLoading] = useState(false);
 
-  const load = async () => {
+  const load = useCallback(async () => {
     if (!activeCompanyId) return;
     try {
       setLoading(true);
@@ -1154,11 +1153,11 @@ const AuditPage = ({ activeCompanyId }) => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [activeCompanyId]);
 
   useEffect(() => {
     load();
-  }, [activeCompanyId]);
+  }, [load]);
 
   if (!activeCompanyId) {
     return (
@@ -1240,21 +1239,21 @@ function App() {
   const [companies, setCompanies] = useState([]);
   const [activeCompanyId, setActiveCompanyId] = useState("");
 
-  const refreshCompanies = async () => {
+  const refreshCompanies = useCallback(async () => {
     try {
       const { data } = await api.get("/companies");
       setCompanies(data);
-      if (!activeCompanyId && data.length > 0) {
-        setActiveCompanyId(data[0].id);
+      if (data.length > 0) {
+        setActiveCompanyId((previous) => previous || data[0].id);
       }
     } catch (error) {
       toast.error(getApiErrorMessage(error));
     }
-  };
+  }, []);
 
   useEffect(() => {
     refreshCompanies();
-  }, []);
+  }, [refreshCompanies]);
 
   return (
     <BrowserRouter>

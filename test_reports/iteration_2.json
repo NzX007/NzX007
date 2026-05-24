@@ -1,0 +1,60 @@
+{
+  "summary": "Regression test completed successfully after frontend hooks/useEffect adjustments. All backend APIs (19/19) and frontend flows working correctly. No regressions detected.",
+  "backend_issues": {
+    "critical_bugs": [],
+    "flaky_endpoints": [],
+    "notes": "All 19 backend endpoints working as designed. BLOCKED/FAIL statuses are expected behavior without real credentials."
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "passed_tests": [
+    "Backend: All 19 API endpoints (health, companies, customers, services, NFS-e configs, audit logs)",
+    "Frontend: Initial page load without errors (smoke test)",
+    "Frontend: Navigation between all 6 pages (Dashboard, Empresas, Clientes, Serviços, Configuração NFS-e, Auditoria)",
+    "Frontend: Company creation form and listing",
+    "Frontend: Active company selection in sidebar switcher",
+    "Frontend: NFS-e Petrolina config form (save + test connection)",
+    "Frontend: Test result panel with status badge and correlationId",
+    "Frontend: Audit trail page with events and correlationIds",
+    "Frontend: Dashboard KPI cards (Total, Sucesso, Falhas, Bloqueados)",
+    "Frontend: Toast notifications for success states",
+    "Integration: Backend-frontend communication working correctly",
+    "Integration: CorrelationId tracking across all flows",
+    "Integration: Status badges (PASS/FAIL/BLOCKED) displaying correctly"
+  ],
+  "test_report_links": [
+    "/app/backend_test.py",
+    "/app/.screenshots/regression_01_initial_load.png",
+    "/app/.screenshots/regression_02_company_created.png",
+    "/app/.screenshots/regression_03_company_selected.png",
+    "/app/.screenshots/regression_04_petrolina_test.png",
+    "/app/.screenshots/regression_05_audit_trail.png",
+    "/app/.screenshots/regression_06_dashboard.png"
+  ],
+  "success_percentage": {
+    "backend": "100% (19/19 tests passed)",
+    "frontend": "100% (all critical flows working)",
+    "integration": "100% (no regressions detected)"
+  },
+  "updated_files": [],
+  "action_item_for_main_agent": "",
+  "should_call_test_agent_after_fix": false,
+  "should_main_agent_test_itself": false,
+  "regression_test_notes": {
+    "context": "Quick regression test after frontend hooks/useEffect adjustments",
+    "previous_iteration": "iteration_1 passed at 100%",
+    "current_iteration": "iteration_2 passed at 100%",
+    "conclusion": "No regressions detected. Frontend hooks/useEffect adjustments did not break any functionality.",
+    "tested_flows": [
+      "Smoke test: Frontend loads without errors",
+      "Navigation: All 6 pages accessible",
+      "Company management: Creation and selection",
+      "NFS-e Petrolina: Config save and test connection",
+      "Audit trail: Events with correlationIds visible",
+      "Dashboard: KPIs displaying correctly"
+    ]
+  }
+}
