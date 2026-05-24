@@ -1,42 +1,38 @@
 [
   {
-    "content": "Phase 1: Obter playbook de integração NFS-e para Petrolina/PE, Juazeiro/BA (WebISS) e Emissor Nacional",
+    "content": "Phase 3: Obter playbook técnico atualizado para Emissor Nacional, Petrolina E&L e Juazeiro WebISS (emissão/consulta/cancelamento/parametros)",
     "status": "completed"
   },
   {
-    "content": "Phase 1: Definir contrato unificado de provedores NFS-e e segurança de credenciais/certificados",
+    "content": "Phase 3: Implementar camada fiscal com providers + registry + interface comum e auth modes",
     "status": "completed"
   },
   {
-    "content": "Phase 1: Implementar script único de POC do core NFS-e com testes exigidos por provedor",
+    "content": "Phase 3: Implementar rotas internas /api/fiscal/nfse/* com validação, logs e armazenamento XML",
     "status": "completed"
   },
   {
-    "content": "Phase 1: Executar POC, corrigir falhas até passar e registrar evidências",
+    "content": "Phase 3: Evoluir tela de configuração NFS-e para credenciais reais seguras por provedor",
     "status": "completed"
   },
   {
-    "content": "Phase 1: Atualizar plan.md com status da fase e próximos passos",
+    "content": "Phase 3: Criar tela /emissao/nfse/nova com revisão pré-emissão e bloqueio de produção",
     "status": "completed"
   },
   {
-    "content": "Phase 2: Gerar diretrizes de design com design_agent",
+    "content": "Phase 3: Implementar histórico de notas e ações consultar/cancelar",
     "status": "completed"
   },
   {
-    "content": "Phase 2: Implementar backend completo (cadastros, provedores NFS-e, testes e auditoria)",
+    "content": "Phase 3: Criar .env.example e seed de configuração municipal (Petrolina/Juazeiro)",
     "status": "completed"
   },
   {
-    "content": "Phase 2: Implementar frontend completo alinhado ao backend (configurações e botões de teste)",
-    "status": "completed"
+    "content": "Phase 3: Teste end-to-end com testing_agent_v3 e correção de bugs",
+    "status": "in_progress"
   },
   {
-    "content": "Phase 2: Teste end-to-end com testing_agent_v3 e correção de bugs",
-    "status": "completed"
-  },
-  {
-    "content": "Phase 2: Atualizar plan.md com status da fase e user stories cobertas",
-    "status": "completed"
+    "content": "Phase 3: Atualizar plan.md com status e evidências da fase",
+    "status": "pending"
   }
 ]

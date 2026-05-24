@@ -2,18 +2,6 @@
   position: relative;
 }
 
-.erp-noise-overlay {
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  background-image: url("https://images.pexels.com/photos/7599590/pexels-photo-7599590.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940");
-  background-size: cover;
-  background-repeat: no-repeat;
-  mix-blend-mode: multiply;
-  opacity: 0.05;
-  z-index: 0;
-}
-
 main,
 aside,
 header {
@@ -21,12 +9,16 @@ header {
   z-index: 1;
 }
 
-.card-hoverable {
-  transition: box-shadow 180ms cubic-bezier(0.2, 0.8, 0.2, 1),
-    transform 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
 }
 
-.card-hoverable:hover {
-  box-shadow: 0 8px 24px rgba(15, 118, 110, 0.12);
-  transform: translateY(-1px);
+::-webkit-scrollbar-thumb {
+  background: rgba(100, 116, 139, 0.7);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-track {
+  background: rgba(15, 23, 42, 0.6);
 }

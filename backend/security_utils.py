@@ -6,13 +6,14 @@ import os
 from datetime import datetime, timezone
 from typing import Any
 
-from cryptography.fernet import Fernet, InvalidToken
+from cryptography.fernet import Fernet
+from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 from cryptography.hazmat.primitives.serialization import pkcs12
 
 logger = logging.getLogger(__name__)
 
-_FERNET: Fernet | None = None
-
+_AES_KEY: bytes | None = None
+_LEGACY_FERNET: Fernet | None = None
 
 SENSITIVE_KEYS = {
     "senha",
@@ -23,43 +24,96 @@ SENSITIVE_KEYS = {
     "token",
     "secret",
     "api_key",
+    "encrypted_password",
 }
 
 
-def _get_or_create_fernet() -> Fernet:
-    global _FERNET
-    if _FERNET:
-        return _FERNET
+def _get_aes_key() -> bytes:
+    global _AES_KEY
+    if _AES_KEY:
+        return _AES_KEY
 
-    env_key = os.getenv("CERT_ENCRYPTION_KEY")
-    if env_key:
-        _FERNET = Fernet(env_key.encode("utf-8"))
-        return _FERNET
+    key_str = os.getenv("NFSE_CREDENTIALS_ENCRYPTION_KEY") or os.getenv("CERT_ENCRYPTION_KEY")
+    if key_str:
+        try:
+            raw = base64.urlsafe_b64decode(key_str.encode("utf-8"))
+            if len(raw) == 32:
+                _AES_KEY = raw
+                return _AES_KEY
+        except Exception:
+            if len(key_str.encode("utf-8")) == 32:
+                _AES_KEY = key_str.encode("utf-8")
+                return _AES_KEY
 
-    generated = Fernet.generate_key()
+    generated = os.urandom(32)
     logger.warning(
-        "CERT_ENCRYPTION_KEY não definido. Gerando chave efêmera (apenas ambiente atual)."
+        "NFSE_CREDENTIALS_ENCRYPTION_KEY não configurada. Gerando chave efêmera AES-256 para esta sessão."
     )
-    _FERNET = Fernet(generated)
-    return _FERNET
+    _AES_KEY = generated
+    return _AES_KEY
+
+
+def _get_legacy_fernet() -> Fernet | None:
+    global _LEGACY_FERNET
+    if _LEGACY_FERNET:
+        return _LEGACY_FERNET
+
+    key_str = os.getenv("CERT_ENCRYPTION_KEY")
+    if not key_str:
+        return None
+
+    try:
+        _LEGACY_FERNET = Fernet(key_str.encode("utf-8"))
+        return _LEGACY_FERNET
+    except Exception:
+        return None
 
 
 def encrypt_text(value: str) -> str:
-    return _get_or_create_fernet().encrypt(value.encode("utf-8")).decode("utf-8")
+    key = _get_aes_key()
+    aes = AESGCM(key)
+    nonce = os.urandom(12)
+    encrypted = aes.encrypt(nonce, value.encode("utf-8"), None)
+    payload = base64.urlsafe_b64encode(nonce + encrypted).decode("utf-8")
+    return f"v2:{payload}"
 
 
 def decrypt_text(value: str) -> str:
-    return _get_or_create_fernet().decrypt(value.encode("utf-8")).decode("utf-8")
+    if value.startswith("v2:"):
+        raw = base64.urlsafe_b64decode(value.split("v2:", 1)[1].encode("utf-8"))
+        nonce = raw[:12]
+        ciphertext = raw[12:]
+        aes = AESGCM(_get_aes_key())
+        return aes.decrypt(nonce, ciphertext, None).decode("utf-8")
+
+    legacy = _get_legacy_fernet()
+    if legacy:
+        return legacy.decrypt(value.encode("utf-8")).decode("utf-8")
+
+    raise ValueError("Formato de segredo não suportado.")
 
 
 def encrypt_bytes(data: bytes) -> str:
-    encrypted = _get_or_create_fernet().encrypt(data)
-    return base64.b64encode(encrypted).decode("utf-8")
+    key = _get_aes_key()
+    aes = AESGCM(key)
+    nonce = os.urandom(12)
+    encrypted = aes.encrypt(nonce, data, None)
+    payload = base64.urlsafe_b64encode(nonce + encrypted).decode("utf-8")
+    return f"v2:{payload}"
 
 
 def decrypt_bytes(encoded: str) -> bytes:
-    encrypted = base64.b64decode(encoded.encode("utf-8"))
-    return _get_or_create_fernet().decrypt(encrypted)
+    if encoded.startswith("v2:"):
+        raw = base64.urlsafe_b64decode(encoded.split("v2:", 1)[1].encode("utf-8"))
+        nonce = raw[:12]
+        ciphertext = raw[12:]
+        return AESGCM(_get_aes_key()).decrypt(nonce, ciphertext, None)
+
+    legacy = _get_legacy_fernet()
+    if legacy:
+        return legacy.decrypt(base64.b64decode(encoded.encode("utf-8")))
+
+    raise ValueError("Formato de conteúdo criptografado não suportado.")
 
 
 def mask_secret(value: str | None) -> str:
@@ -107,17 +161,11 @@ def validate_a1_certificate(cert_bytes: bytes, cert_password: str) -> dict[str, 
                 "chain_certificates": len(additional or []),
             },
         }
-    except (ValueError, InvalidToken) as exc:
-        return {
-            "ok": False,
-            "status": "FAIL",
-            "message": f"Falha ao validar certificado A1: {exc}",
-        }
     except Exception as exc:
         return {
             "ok": False,
             "status": "FAIL",
-            "message": f"Erro inesperado na validação de certificado: {exc}",
+            "message": f"Falha ao validar certificado A1: {exc}",
         }
 
 
