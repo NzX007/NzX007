@@ -52,6 +52,7 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import {
   Sheet,
   SheetContent,
+  SheetDescription,
   SheetHeader,
   SheetTitle,
   SheetTrigger,
@@ -223,6 +224,9 @@ const AppShell = ({ companies, activeCompanyId, setActiveCompanyId, children }) 
               <SheetContent side="left" className="w-[320px] bg-slate-950 border-slate-800">
                 <SheetHeader>
                   <SheetTitle className="text-slate-100">Navegação</SheetTitle>
+                  <SheetDescription className="text-slate-400">
+                    Menu principal do sistema fiscal.
+                  </SheetDescription>
                 </SheetHeader>
                 <div className="mt-4 h-[90%]">
                   <SidebarBody isMobile />
